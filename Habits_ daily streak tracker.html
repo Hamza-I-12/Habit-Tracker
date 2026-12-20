@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habits</title>
+<meta name="claude:search" content="A daily habit tracker. Add habits with a color, tap to check them off for today, see streaks, tap the last seven days to fill in missed days, and view a twelve-week heatmap like GitHub's contribution graph. Clean modern cards with bright accent colors in light and dark modes. Similar to a streak or routine tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5fa;--surface:#fff;--ink:#14151f;--muted:#6b6f85;--line:#e3e5ef;--brand:#6c5ce7;--brand-ink:#fff;--shadow:0 1px 2px rgba(20,21,31,.05),0 8px 24px rgba(20,21,31,.05);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c12;--surface:#151722;--ink:#f0f1f8;--muted:#8f93ad;--line:#262938;--brand:#8b7dff;--brand-ink:#0b0c12;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0c12;--surface:#151722;--ink:#f0f1f8;--muted:#8f93ad;--line:#262938;--brand:#8b7dff;--brand-ink:#0b0c12;--shadow:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:26px 16px 72px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.date{margin:0;color:var(--muted);font-size:.9rem}
+h1{margin:2px 0 0;font-size:2.3rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.ring{--p:0;width:68px;height:68px;border-radius:50%;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:7px;background:var(--bg);border-radius:50%}
+.ring span{position:relative;font-weight:800;font-size:.95rem}
+.new{width:100%;font:700 1rem inherit;font-family:inherit;color:var(--brand);background:none;border:2px dashed var(--line);border-radius:16px;padding:13px;cursor:pointer;margin-bottom:14px}
+.new:hover{border-color:var(--brand)}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;margin-bottom:14px}
+form.card{display:grid;gap:12px}
+input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw label{cursor:pointer}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw span{display:block;width:32px;height:32px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 2px transparent}
+.sw input:checked+span{box-shadow:0 0 0 2px var(--c)}
+.sw input:focus-visible+span{box-shadow:0 0 0 2px var(--ink)}
+.btn{font:700 1rem inherit;font-family:inherit;background:var(--brand);color:var(--brand-ink);border:0;border-radius:12px;padding:12px 18px;cursor:pointer}
+.head{display:flex;align-items:center;gap:14px}
+.check{width:50px;height:50px;flex:none;border-radius:50%;border:2.5px solid var(--c);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+.check[aria-pressed="true"]{background:var(--c);color:#fff}
+.check:active{transform:scale(.92)}
+.info{flex:1;min-width:0}
+.info h3{margin:0;font-size:1.1rem;font-weight:700;overflow-wrap:anywhere}
+.info p{margin:1px 0 0;color:var(--muted);font-size:.88rem}
+.rm{border:0;background:none;color:var(--muted);font:600 .82rem inherit;font-family:inherit;cursor:pointer;padding:8px;border-radius:8px}
+.rm.armed{color:#e5484d}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.day{border:0;background:none;color:var(--muted);font:600 .75rem inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;cursor:pointer}
+.day i{width:30px;height:30px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
+.day[aria-pressed="true"] i{background:var(--c);border-color:var(--c)}
+.day.today{color:var(--ink)}
+.day.today i{border-color:var(--c)}
+h2{margin:0 0 12px;font-size:1rem;font-weight:800}
+.grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.grid i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.grid i.on{background:var(--brand)}
+.grid i.fut{background:transparent}
+.hint{margin:10px 0 0;color:var(--muted);font-size:.85rem}
+.empty{text-align:center;color:var(--muted)}
+.empty .btn{margin-top:12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><p class="date" id="date"></p><h1>Today</h1></div>
+    <div class="ring" id="ring"><span id="rt">0/0</span></div>
+  </header>
+
+  <button class="new" id="newbtn" type="button">+ New habit</button>
+  <form class="card" id="f" hidden>
+    <input type="text" id="name" required maxlength="50" placeholder="e.g. Read 10 pages" autocomplete="off" aria-label="Habit name">
+    <div class="sw" id="sw" role="radiogroup" aria-label="Color"></div>
+    <button class="btn">Add habit</button>
+  </form>
+
+  <div id="habits"></div>
+
+  <section class="card">
+    <h2>Last 12 weeks</h2>
+    <div class="grid" id="grid"></div>
+    <p class="hint">Darker squares mean more of your habits were done that day.</p>
+  </section>
+</main>
+
+<script>
+const COLORS=["#ff6b5b","#f5a524","#7cc62e","#14b8a6","#3b82f6","#8b5cf6","#ec4899"];
+const KEY="habits-v1";
+let S={habits:[]},armed=null;
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.habits))S=p}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const CHECK='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function streak(h){
+  let d=today();if(!h.days[iso(d)])d=shift(d,-1);
+  let n=0;while(h.days[iso(d)]){n++;d=shift(d,-1)}return n;
+}
+function best(h){
+  const k=Object.keys(h.days).filter(x=>h.days[x]).sort();let b=0,run=0,prev=null;
+  k.forEach(s=>{const d=parse(s);run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;prev=d;b=Math.max(b,run)});
+  return b;
+}
+
+function render(){
+  const T=today(),ti=iso(T);
+  $("date").textContent=T.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  const n=S.habits.length,dn=S.habits.filter(h=>h.days[ti]).length;
+  $("rt").textContent=`${dn}/${n}`;$("ring").style.setProperty("--p",n?dn/n*100:0);
+
+  const box=$("habits");
+  if(!n){
+    box.innerHTML='<div class="card empty">No habits yet. Add one above to start a streak.<br><button class="btn" id="demo" type="button">Add three starter habits</button></div>';
+  }else{
+    box.innerHTML=S.habits.map(h=>{
+      const s=streak(h),b=best(h),on=!!h.days[ti];
+      const week=Array.from({length:7},(_,i)=>{const d=shift(T,i-6),k=iso(d),p=!!h.days[k];
+        return `<button class="day${k===ti?" today":""}" data-t="${h.id}|${k}" aria-pressed="${p}" aria-label="${d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}"><span>${"SMTWTFS"[d.getDay()]}</span><i></i></button>`}).join("");
+      return `<article class="card" style="--c:${h.color}"><div class="head">
+        <button class="check" data-t="${h.id}|${ti}" aria-pressed="${on}" aria-label="Mark ${esc(h.name)} done today">${CHECK}</button>
+        <div class="info"><h3>${esc(h.name)}</h3><p>${s?`${s} day streak`:"Start your streak today"}${b>1?` · best ${b}`:""}</p></div>
+        <button class="rm${armed===h.id?" armed":""}" data-rm="${h.id}">${armed===h.id?"Tap to confirm":"Remove"}</button></div>
+        <div class="week">${week}</div></article>`}).join("");
+  }
+
+  // heatmap: 12 columns of weeks, Sunday first
+  const start=shift(T,-T.getDay()-77),cells=[];
+  for(let i=0;i<84;i++){
+    const d=shift(start,i),k=iso(d);
+    if(d>T){cells.push('<i class="fut"></i>');continue}
+    const f=n?S.habits.filter(h=>h.days[k]).length/n:0;
+    cells.push(f?`<i class="on" style="opacity:${(.25+.75*f).toFixed(2)}" title="${k}"></i>`:`<i title="${k}"></i>`);
+  }
+  $("grid").innerHTML=cells.join("");
+}
+
+$("sw").innerHTML=COLORS.map((c,i)=>`<label><input type="radio" name="c" value="${c}"${i===0?" checked":""} aria-label="Color ${i+1}"><span style="--c:${c}"></span></label>`).join("");
+$("newbtn").onclick=()=>{const f=$("f");f.hidden=!f.hidden;if(!f.hidden)$("name").focus()};
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("name").value.trim();if(!name)return;
+  S.habits.push({id:uid(),name,color:document.querySelector('input[name="c"]:checked').value,days:{}});
+  $("name").value="";$("f").hidden=true;save();render();
+});
+$("habits").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="demo"){
+    [["Drink water",COLORS[4]],["Read 10 pages",COLORS[5]],["Move for 20 minutes",COLORS[2]]].forEach(([name,color])=>S.habits.push({id:uid(),name,color,days:{}}));
+    save();render();return;
+  }
+  if(b.dataset.t){
+    armed=null;const[id,k]=b.dataset.t.split("|"),h=S.habits.find(x=>x.id===id);
+    if(h){if(h.days[k])delete h.days[k];else h.days[k]=1;save();render()}
+    return;
+  }
+  if(b.dataset.rm){
+    if(armed===b.dataset.rm){S.habits=S.habits.filter(x=>x.id!==armed);armed=null;save()}else armed=b.dataset.rm;
+    render();
+  }
+});
+render();
+</script>
+</body>
+</html>
